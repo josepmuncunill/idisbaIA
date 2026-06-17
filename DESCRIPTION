@@ -1,0 +1,22 @@
+Package: idisbaIA
+Title: Client d'accés a la IA de l'IDISBA
+Version: 0.6.1
+Authors@R:
+    person("IDISBA", "Bioinformàtica", role = c("aut", "cre"),
+           email = "bioinformatica@idisba.es")
+Description: Client lleuger per accedir als models de IA (Amazon Bedrock/Claude)
+    del servidor de l'Institut IDISBA. Gestiona l'autenticació per clau API i
+    proporciona funcions simples per fer consultes i consultar el consum de tokens.
+License: MIT + file LICENSE
+Encoding: UTF-8
+RoxygenNote: 7.3.3
+Imports:
+    httr2,
+    jsonlite,
+    base64enc,
+    tools,
+    miniUI,
+    shiny,
+    rstudioapi,
+    paws.storage,
+    paws.machine.learning

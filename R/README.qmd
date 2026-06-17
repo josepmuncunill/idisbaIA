@@ -1,0 +1,23 @@
+---
+title: "Estructura del paquet idisbaIA"
+subtitle: "Descripció dels scripts R"
+lang: ca
+format:
+  html:
+    toc: false
+    theme: cosmo
+    embed-resources: true
+---
+
+
+| Fitxer | Què fa |
+|--------|--------|
+| `ia.R` | Nucli del paquet: `ia()`, `ia_chat()`, `ia_stream()`. Crida la API via HTTP. Gestiona fitxers, historial de conversa, log local i sync S3 |
+| `ia_agent.R` | Agent autònom: `ia_agent()`. Bucle fins a 10 iteracions, executa eines locals (llegir fitxers, executar R), crida `/invoke-step` de la API |
+| `ia_addin.R` | Interfície gràfica Shiny per a RStudio. Dues pestanyes: **Consulta** (envia prompts, mode conversa, insereix resposta a l'editor) i **Costos** (taula de factura AWS + desglos per usuari) |
+| `cost.R` | Càlcul de costos: `ia_cost_log()` (estimació per tokens del log local), `ia_cost_aws()` (factura real via Cost Explorer), `ia_cost_resum()` (combina els dos) |
+| `ec2.R` | Recomanació d'instància EC2 sense LLM: regles per tasca (microarrays, RNA-seq, scRNA-seq, WGS, deep learning...). Llegeix `/proc/meminfo` i IMDS per avaluar la instància actual |
+| `ollama.R` | Integració amb Ollama (models locals, dades no surten del servidor): `ollama()`, `ollama_chat()`, `ollama_detectar_sensibles()` (genera informe HTML de dades sensibles GDPR) |
+| `prompts.R` | Prompts especialitzats per a bioinformàtica: `r_bioinformatica`, `microarray`, `rnaseq`, `estadistica`, `wgcna`, `redaccio_cientifica`. Resolució d'àlies via `.ia_resolre_prompt()` |
+
+# ia.R

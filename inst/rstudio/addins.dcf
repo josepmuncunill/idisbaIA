@@ -1,0 +1,4 @@
+Name: Consulta a la IA IDISBA
+Description: Obre el panell de consulta als models de IA de l'IDISBA
+Binding: ia_addin
+Interactive: true

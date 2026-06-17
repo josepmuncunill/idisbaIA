@@ -1,0 +1,12 @@
+# R
+*.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Directoris de projectes/resultats (no formen part del paquet)
+20*/
+
+# Outputs renderitzats
+R/README.html
+docs/
