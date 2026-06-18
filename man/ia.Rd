@@ -9,7 +9,9 @@ ia(
   model = "sonnet",
   max_tokens = 1000L,
   system_prompt = NULL,
-  data = NULL
+  data = NULL,
+  fitxers = NULL,
+  carpeta = NULL
 )
 }
 \arguments{
@@ -34,4 +36,7 @@ ia("Quina és la funció del gen TP53?")
 ia("Resumeix aquest abstract", model = "haiku")
 ia("Analitza aquest codi R en detall", model = "opus", max_tokens = 2000)
 }
+}
+\author{
+Unitat de Bioinformàtica IdISBa
 }

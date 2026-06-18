@@ -1,5 +1,6 @@
 #' Consulta al model de IA de l'IDISBA
-#'
+#' @author Unitat de Bioinformàtica IdISBa
+#' @description
 #' Envia una consulta al model de IA i mostra la resposta per consola.
 #' La resposta també es retorna de forma invisible per poder-la capturar.
 #'
@@ -10,7 +11,7 @@
 #'
 #' @return Text de la resposta (invisible)
 #' @export
-#'
+
 #' @examples
 #' \dontrun{
 #' ia("Quina és la funció del gen TP53?")

@@ -9,7 +9,9 @@ ia_chat(
   model = "sonnet",
   max_tokens = 1000L,
   system_prompt = NULL,
-  data = NULL
+  data = NULL,
+  fitxers = NULL,
+  carpeta = NULL
 )
 }
 \arguments{
