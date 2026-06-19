@@ -65,9 +65,11 @@
 #' @param dir_logs Directori amb els logs (default `/srv/bedrock`)
 #' @param mes      Filtra per mes "YYYY-MM" (NULL = tots)
 #' @param usuari   Filtra per usuari (NULL = tots)
-#' @return data.frame amb cost estimat per usuari, model i mes
+#' @param per_dia  Si TRUE, desglossa per dia en comptes de per mes (default FALSE)
+#' @return data.frame amb cost estimat per usuari, model i període
 #' @export
-ia_cost_log <- function(dir_logs = "/srv/bedrock", mes = NULL, usuari = NULL) {
+ia_cost_log <- function(dir_logs = "/srv/bedrock", mes = NULL, usuari = NULL,
+                        per_dia = FALSE) {
   df <- .llegir_logs_cost(dir_logs, mes, usuari)
   if (is.null(df)) {
     message("Cap log trobat.")
@@ -83,14 +85,17 @@ ia_cost_log <- function(dir_logs = "/srv/bedrock", mes = NULL, usuari = NULL) {
   df$cost_total  <- df$cost_input + df$cost_output
   df$model_pattern <- sapply(df$model, .model_pattern)
 
+  periode <- if (per_dia) substr(df$timestamp, 1, 10) else df$mes
+  df$periode <- periode
+
   resum <- aggregate(
     cbind(n_consultes = rep(1, nrow(df)),
-          tokens_input, tokens_output, cost_usd = cost_total) ~ mes + usuari + model_pattern,
+          tokens_input, tokens_output, cost_usd = cost_total) ~ periode + usuari + model_pattern,
     data = transform(df, n_consultes = 1),
     FUN  = sum
   )
   resum$cost_usd <- round(resum$cost_usd, 4)
-  resum[order(resum$mes, -resum$cost_usd), ]
+  resum[order(resum$periode, -resum$cost_usd), ]
 }
 
 

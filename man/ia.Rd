@@ -22,6 +22,12 @@ ia(
 \item{max_tokens}{Màxim de tokens de resposta (per defecte 1000)}
 
 \item{system_prompt}{Context addicional per al model (opcional)}
+
+\item{data}{Permet passar un objecte R directament a la consulta sense haver-lo de convertir a text manualment.}
+
+\item{carpeta}{Permet adjuntar una caprteta sencera. Crida a la funció ia_carpeta}
+
+\item{fitxer}{Permet adjuntar fitxers (imatges, PDFs, CSVs, codi R...) a la consulta.}
 }
 \value{
 Text de la resposta (invisible)

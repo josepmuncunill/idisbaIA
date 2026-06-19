@@ -1,6 +1,6 @@
 Package: idisbaIA
 Title: Client d'accés a la IA de l'IDISBA
-Version: 0.6.1
+Version: 0.6.2
 Authors@R:
     person("IDISBA", "Bioinformàtica", role = c("aut", "cre"),
            email = "bioinformatica@idisba.es")

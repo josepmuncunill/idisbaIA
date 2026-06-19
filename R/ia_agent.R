@@ -51,6 +51,8 @@ NORMES:
   .ag_st$profunditat <- 0L
   .ag_st$llegits     <- character(0)
   .ag_st$escrits     <- character(0)
+  .ag_st$tok_in      <- 0L
+  .ag_st$tok_out     <- 0L
   rm(list = ls(envir = .ag_r_env), envir = .ag_r_env)
   assign(".dir_base", dir_base, envir = .ag_r_env)
 }
@@ -390,6 +392,9 @@ NORMES:
                   error = function(e) { message(pref, "Error Bedrock: ", e$message); NULL })
     if (is.null(r)) break
 
+    .ag_st$tok_in  <- .ag_st$tok_in  + as.integer(r$tokens_input  %||% 0L)
+    .ag_st$tok_out <- .ag_st$tok_out + as.integer(r$tokens_output %||% 0L)
+
     stop_reason <- r$stop_reason
     content     <- r$content
 
@@ -491,6 +496,8 @@ ia_agent <- function(prompt, carpeta = getwd(), model = "sonnet", verbose = TRUE
   }
 
   msgs <- .ag_loop(missatge, model_id, verbose)
+
+  .ia_log_consulta(model_id, "ia_agent", prompt, "", .ag_st$tok_in, .ag_st$tok_out)
 
   if (verbose) {
     cat("\n── Resum ────────────────────────────────────\n")

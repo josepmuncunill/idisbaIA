@@ -8,7 +8,9 @@
 #' @param model Model a usar: "haiku", "sonnet" (defecte), "opus", o un ID complet
 #' @param max_tokens Màxim de tokens de resposta (per defecte 1000)
 #' @param system_prompt Context addicional per al model (opcional)
-#'
+#' @param data  Permet passar un objecte R directament a la consulta sense haver-lo de convertir a text manualment.
+#' @param fitxer Permet adjuntar fitxers (imatges, PDFs, CSVs, codi R...) a la consulta.
+#' @param carpeta Permet adjuntar una caprteta sencera. Crida a la funció ia_carpeta
 #' @return Text de la resposta (invisible)
 #' @export
 
@@ -20,7 +22,10 @@
 #' }
 ia <- function(prompt, model = "sonnet", max_tokens = 1000L, system_prompt = NULL,
                data = NULL, fitxers = NULL, carpeta = NULL) {
+  ## Guarda el prompt  per exportar
   prompt_log <- prompt
+  
+  ## Verificar si hi ha data, fixter o carpeta
   if (!is.null(data)) {
     prompt <- paste0(prompt, "\n\nDades:\n```\n", .ia_serialitzar_dades(data), "\n```")
   }
@@ -29,7 +34,7 @@ ia <- function(prompt, model = "sonnet", max_tokens = 1000L, system_prompt = NUL
     fitxers_carpeta <- ia_carpeta(carpeta)
     fitxers <- c(fitxers_carpeta, if (!is.null(fitxers)) fitxers else list())
   }
-
+## Valida si hi ha promt predeifinit
   sp  <- .ia_resolre_prompt(system_prompt)
   cos <- list(
     max_tokens = as.integer(max_tokens),
@@ -45,8 +50,14 @@ ia <- function(prompt, model = "sonnet", max_tokens = 1000L, system_prompt = NUL
   } else {
     cos$prompt <- prompt
   }
-
+# invoca .ia_url
   resp <- httr2::request(.ia_url()) |>
+  # - /invoke — consulta normal (ia())
+  # - /invoke-stream — consulta amb streaming (ia_stream())
+  # - /consum — consum de tokens (ia_consum())
+  # - /models — llista de models (ia_models_server())
+  # - /admin/consum-global — consum de tots els usuaris (ia_admin_consum())
+  # 
     httr2::req_url_path_append("invoke") |>
     httr2::req_headers(`X-API-KEY` = .ia_clau()) |>
     httr2::req_body_json(cos) |>
@@ -154,8 +165,7 @@ ia_ajuda <- function() {
     "── IA IDISBA ─────────────────────────────────────────────────────\n",
     " ia(\"prompt\", model, data, fitxers, carpeta)\n",
     "                                      Consulta puntual\n",
-    " ia_stream(\"prompt\", fitxers)        Resposta progressiva (streaming)\n",
-    " ia_chat(\"prompt\", data, fitxers, carpeta)\n",
+       " ia_chat(\"prompt\", data, fitxers, carpeta)\n",
     "                                      Conversa (recorda missatges anteriors)\n",
     " ia_chat_nou()                        Esborra l'historial i comença de nou\n",
     " ia_fitxer(\"path\")                   Prepara imatge/PDF/R/CSV per adjuntar\n",
@@ -239,7 +249,8 @@ ia_historial <- function(n = 20) {
 #' }
 ia_chat <- function(prompt, model = "sonnet", max_tokens = 1000L, system_prompt = NULL,
                     data = NULL, fitxers = NULL, carpeta = NULL) {
-  prompt_log <- prompt
+ # es guarda el prompt per despres exportar
+   prompt_log <- prompt
   if (!is.null(data)) {
     prompt <- paste0(prompt, "\n\nDades:\n```\n", .ia_serialitzar_dades(data), "\n```")
   }
@@ -271,7 +282,7 @@ ia_chat <- function(prompt, model = "sonnet", max_tokens = 1000L, system_prompt 
     model      = .ia_model(model)
   )
   if (!is.null(sp$text)) cos$system_prompt <- sp$text
-
+# .ia_url crida a http://localhost:8765
   resp <- httr2::request(.ia_url()) |>
     httr2::req_url_path_append("invoke") |>
     httr2::req_headers(`X-API-KEY` = .ia_clau()) |>
@@ -436,72 +447,6 @@ ia_carpeta <- function(path = getwd(), pattern = NULL, recursive = FALSE) {
   blocs
 }
 
-#' Consulta la IA amb resposta progressiva (streaming)
-#'
-#' Envia la consulta al model i mostra la resposta token a token a mesura que
-#' arriba. Més adequat per a respostes llargues.
-#'
-#' @param prompt Text de la consulta
-#' @param model Model a usar (per defecte "sonnet")
-#' @param max_tokens Màxim de tokens (per defecte 1000)
-#' @param system_prompt Context addicional (opcional)
-#' @param fitxers Llista de fitxers via \code{ia_fitxer()} (opcional)
-#'
-#' @return Text complet de la resposta (invisible)
-#' @export
-#'
-#' @examples
-#' \dontrun{
-#' ia_stream("Explica en detall el cicle de Krebs")
-#' ia_stream("Descriu", fitxers = ia_fitxer("western_blot.png"))
-#' }
-ia_stream <- function(prompt, model = "sonnet", max_tokens = 1000L,
-                      system_prompt = NULL, fitxers = NULL) {
-  sp  <- .ia_resolre_prompt(system_prompt)
-  cos <- list(
-    prompt     = prompt,
-    max_tokens = as.integer(max_tokens),
-    model      = .ia_model(model)
-  )
-  if (!is.null(sp$text)) cos$system_prompt <- sp$text
-  if (!is.null(fitxers) && length(fitxers) > 0) {
-    if (!is.list(fitxers) || !is.null(names(fitxers))) fitxers <- list(fitxers)
-    cos$fitxers <- fitxers
-  }
-
-  text_final <- ""
-
-  httr2::request(.ia_url()) |>
-    httr2::req_url_path_append("invoke-stream") |>
-    httr2::req_headers(`X-API-KEY` = .ia_clau()) |>
-    httr2::req_body_json(cos) |>
-    httr2::req_error(body = function(r) {
-      err <- tryCatch(httr2::resp_body_json(r)$error, error = function(e) NULL)
-      if (is.null(err)) return(NULL)
-      paste(as.character(err), collapse = " ")
-    }) |>
-    httr2::req_stream(function(chunk) {
-      lines <- strsplit(rawToChar(chunk), "\n")[[1]]
-      for (linia in lines) {
-        if (!startsWith(linia, "data: ")) next
-        event <- tryCatch(
-          jsonlite::fromJSON(substr(linia, 7, nchar(linia)), simplifyVector = FALSE),
-          error = function(e) NULL
-        )
-        if (is.null(event)) next
-        if (identical(event$tipus, "delta") && !is.null(event$text)) {
-          cat(event$text)
-          text_final <<- paste0(text_final, event$text)
-        } else if (identical(event$tipus, "error")) {
-          stop(event$missatge, call. = FALSE)
-        }
-      }
-      TRUE
-    })
-
-  cat("\n")
-  invisible(text_final)
-}
 
 #' Models disponibles al servidor
 #'
@@ -585,6 +530,7 @@ ia_chat_nou <- function() {
   )
 }
 
+
 # Serialitza objectes R a text per incloure'ls al prompt
 .ia_serialitzar_dades <- function(data) {
   if (is.data.frame(data) || is.matrix(data)) {
@@ -619,7 +565,7 @@ ia_chat_nou <- function() {
   )
   k
 }
-
+# IDISBA_IA_URL es pot  definir a /.Renviron
 .ia_url <- function() {
   Sys.getenv("IDISBA_IA_URL", unset = "http://localhost:8765")
 }
