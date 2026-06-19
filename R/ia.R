@@ -459,9 +459,12 @@ ia_models_server <- function() {
     httr2::req_url_path_append("models") |>
     httr2::req_headers(`X-API-KEY` = .ia_clau()) |>
     httr2::req_perform() |>
-    httr2::resp_body_json()
+    httr2::resp_body_json(simplifyVector = FALSE)
 
-  df <- do.call(rbind, lapply(resp, as.data.frame, stringsAsFactors = FALSE))
+  df <- as.data.frame(
+    do.call(rbind, lapply(resp, function(x) lapply(x, function(v) v[[1]]))),
+    stringsAsFactors = FALSE
+  )
   cat("── Models disponibles al servidor ──────────────────────────────────────\n")
   cat(sprintf(" %-12s  %-7s  %-12s  %s\n", "Àlies", "Família", "Velocitat", "Model ID"))
   cat(sprintf(" %-12s  %-7s  %-12s  %s\n", "-----", "-------", "---------", "--------"))
